@@ -1,4 +1,3 @@
-// Dibuka langsung dari berkas (file://): API tidak bisa dijangkau, jadi beri petunjuk jelas.
 if (location.protocol === 'file:') {
   const box = document.createElement('div');
   box.className = 'w';
@@ -8,10 +7,9 @@ if (location.protocol === 'file:') {
   throw new Error('Dibuka dari file://');
 }
 
-// AlergiCek: semua teks dari server dipasang lewat textContent (via h()), bukan innerHTML.
 const app = document.getElementById('app');
 const KUNCI = 'alergicek.alergen';
-const state = { alergen: [], saya: new Set(), qBeranda: '', qDaftar: '', risikoDaftar: 'semua', tabAsal: 'beranda' };
+const state = { alergen: [], saya: new Set(), qDaftar: '', risikoDaftar: 'semua' };
 
 const h = (tag, attrs = {}, ...kids) => {
   const el = document.createElement(tag);
@@ -36,7 +34,6 @@ const errBox = (e) => h('div', { class: 'err', role: 'alert' }, e.message || 'Te
 const amanTautan = (u) => (/^https?:\/\//i.test(u || '') ? u : null);
 const tundaPanggil = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 
-// ---------- Alergen saya (disimpan di browser) ----------
 function muatSaya() {
   try {
     const a = JSON.parse(localStorage.getItem(KUNCI) || '[]');
@@ -54,7 +51,6 @@ async function siapkan() {
 }
 const paramAlergi = () => (state.saya.size ? `&alergi=${encodeURIComponent([...state.saya].join(','))}` : '');
 
-// ---------- Risiko ----------
 const RISIKO = {
   'KONFLIK': ['r-tinggi', 'Risiko tinggi'],
   'MUNGKIN MENGANDUNG': ['r-sedang', 'Mungkin mengandung'],
@@ -79,11 +75,10 @@ function legenda() {
 function tanpaAlergenBox() {
   return h('div', { class: 'bx dashed' },
     h('div', { class: 'b' }, 'Anda belum memilih alergen'),
-    h('div', { class: 't' }, 'Resep tampil tanpa penilaian risiko. Pilih alergen Anda agar resep diberi warna.'),
-    h('a', { class: 'btn', href: '#/alergen' }, 'Atur Alergen Saya'));
+    h('div', { class: 't' }, 'Pilih alergen Anda di halaman daftar resep agar hasil menunjukkan risiko untuk Anda.'),
+    h('a', { class: 'btn', href: '#/resep' }, 'Pilih alergen'));
 }
 
-// ---------- Daftar resep (dipakai Beranda dan Daftar Resep) ----------
 function kartu(r) {
   const [kelas, label] = r.hasil ? RISIKO[r.hasil] : ['r-nol', null];
   return h('a', { class: `rc ${kelas}`, href: `#/lihat/${encodeURIComponent(r.id)}` },
@@ -101,7 +96,7 @@ function buatDaftar(ambil, saatHitung) {
     const { q, risiko } = ambil();
     try {
       const r = await api(`/api/resep?q=${encodeURIComponent(q)}&risiko=${risiko}&skip=${skip}${paramAlergi()}`);
-      if (saya !== token) return; // jawaban usang, abaikan
+      if (saya !== token) return;
       skip += r.items.length;
       list.append(...r.items.map(kartu));
       info.textContent = r.total ? `${r.total} resep ditemukan` : 'Tidak ada resep yang cocok.';
@@ -114,32 +109,44 @@ function buatDaftar(ambil, saatHitung) {
   return { el: h('div', { class: 'rl' }, info, list, lagi), muat, kosongkan };
 }
 
-// ---------- Beranda ----------
-async function viewBeranda() {
-  const input = h('input', { id: 'q', class: 'inp grow', type: 'search', autocomplete: 'off',
-    placeholder: 'Cari makanan, mis. ren untuk rendang', value: state.qBeranda });
-  const daftar = buatDaftar(() => ({ q: input.value.trim(), risiko: 'semua' }));
-  const cari = () => {
-    state.qBeranda = input.value.trim();
-    if (state.qBeranda) daftar.muat(true);
-    else daftar.kosongkan('Ketik nama makanan untuk mulai mencari.');
+function panelAlergen(saatUbah) {
+  const status = h('div', { class: 't', role: 'status', 'aria-live': 'polite' });
+  const kotak = [];
+  const tulisStatus = (simpanOk) => {
+    status.textContent = !simpanOk
+      ? 'Tidak bisa menyimpan di browser ini (penyimpanan dinonaktifkan). Pilihan hanya berlaku selama halaman terbuka.'
+      : state.saya.size ? `${state.saya.size} alergen dipilih. Tersimpan di browser ini.` : 'Belum ada alergen dipilih.';
   };
-  input.addEventListener('input', tundaPanggil(cari, 300));
-  const form = h('form', { class: 'fl', role: 'search', onsubmit: (ev) => { ev.preventDefault(); cari(); } },
-    h('label', { for: 'q', class: 'b' }, 'Cari makanan'), input, h('button', { class: 'btn pri', type: 'submit' }, 'Cari'));
-  cari();
-  return h('div', { class: 'w' },
-    h('div', {}, h('h1', {}, 'Cek alergen makanan'),
-      h('div', { class: 't' }, 'Ketik sebagian nama makanan. Warna menunjukkan risiko menurut daftar alergen Anda.')),
-    state.saya.size ? null : tanpaAlergenBox(),
-    form, legenda(), daftar.el);
+  const label = state.alergen.map((a) => {
+    const kotakCentang = h('input', { type: 'checkbox', checked: state.saya.has(a.kode), onchange: (ev) => {
+      if (ev.target.checked) state.saya.add(a.kode); else state.saya.delete(a.kode);
+      tulisStatus(simpanSaya());
+      saatUbah();
+    } });
+    kotak.push(kotakCentang);
+    return h('label', { class: 'ck' }, kotakCentang, a.nama);
+  });
+  const hapus = h('button', { class: 'btn', type: 'button', onclick: () => {
+    state.saya = new Set();
+    kotak.forEach((k) => { k.checked = false; });
+    tulisStatus(simpanSaya());
+    saatUbah();
+  } }, 'Hapus semua');
+  tulisStatus(true);
+  return h('aside', { class: 'bx a-side', 'aria-label': 'Alergen saya' },
+    h('div', { class: 'b' }, 'Alergen saya'),
+    h('div', { class: 't' }, 'Centang alergen yang perlu Anda hindari. Daftar resep langsung diberi warna.'),
+    h('div', { class: 'grid' }, label),
+    hapus, status,
+    h('div', { class: 't' }, 'Hasil berasal dari basis pengetahuan dan tidak menggantikan label kemasan atau saran dokter.'));
 }
 
-// ---------- Daftar resep lengkap ----------
 async function viewDaftar() {
   const input = h('input', { id: 'cr', class: 'inp grow', type: 'search', autocomplete: 'off',
-    placeholder: 'Saring menurut nama resep', value: state.qDaftar });
+    placeholder: 'Cari resep, mis. ren untuk rendang', value: state.qDaftar });
   const chips = h('div', { class: 'fl', role: 'group', 'aria-label': 'Saring menurut risiko' });
+  const petunjuk = h('div', { class: 't' }, 'Centang alergen Anda agar resep diberi warna menurut risikonya.');
+  const kunci = legenda();
   let hitung = null;
   const daftar = buatDaftar(() => ({ q: input.value.trim(), risiko: state.risikoDaftar }), (hh) => { hitung = hh; gambarChips(); });
   const pilihan = [['semua', 'Semua'], ['tinggi', 'Risiko tinggi'], ['sedang', 'Mungkin / belum jelas'], ['nol', 'Tidak ada temuan']];
@@ -149,18 +156,29 @@ async function viewDaftar() {
       onclick: () => { state.risikoDaftar = k; gambarChips(); daftar.muat(true); } },
       hitung && k !== 'semua' ? `${n} (${hitung[k]})` : n)));
   }
+  function segarkan() {
+    const ada = state.saya.size > 0;
+    if (!ada) state.risikoDaftar = 'semua';
+    hitung = null;
+    petunjuk.hidden = ada; chips.hidden = !ada; kunci.hidden = !ada;
+    gambarChips();
+    daftar.muat(true);
+  }
   input.addEventListener('input', tundaPanggil(() => { state.qDaftar = input.value.trim(); daftar.muat(true); }, 300));
   if (!state.saya.size) state.risikoDaftar = 'semua';
+  petunjuk.hidden = state.saya.size > 0; chips.hidden = !state.saya.size; kunci.hidden = !state.saya.size;
   gambarChips();
   daftar.muat(true);
   return h('div', { class: 'w' },
-    h('div', {}, h('h1', {}, 'Daftar resep lengkap'), h('div', { class: 't' }, 'Semua resep, diberi warna menurut daftar alergen Anda.')),
-    state.saya.size ? null : tanpaAlergenBox(),
-    h('div', { class: 'fl' }, h('label', { for: 'cr', class: 'b' }, 'Nama resep'), input),
-    state.saya.size ? chips : null, legenda(), daftar.el);
+    h('div', {}, h('h1', {}, 'Daftar resep'),
+      h('div', { class: 't' }, 'Ketik sebagian nama untuk mencari. Warna menunjukkan risiko menurut alergen yang Anda centang.')),
+    h('div', { class: 'cols pg' },
+      h('div', { class: 'm' },
+        h('div', { class: 'fl' }, h('label', { for: 'cr', class: 'b' }, 'Cari resep'), input),
+        petunjuk, chips, kunci, daftar.el),
+      panelAlergen(segarkan)));
 }
 
-// ---------- Detail resep ----------
 function rantai(t) {
   const el = [];
   t.jalur.forEach((n, i) => {
@@ -190,7 +208,6 @@ function panelAlasan(d) {
         h('div', { class: 'fl' }, [...new Set(t.relasi.flatMap((r) => r.sumber))].map((s) => h('span', { class: 'chip' }, s))))))));
 }
 
-// Sumber ditampilkan di bawah halaman, mendatar, paling banyak 2 baris (sisanya digeser ke samping).
 function panelSumber(d) {
   return h('div', { class: 'bx' },
     h('div', { class: 'b' }, 'Sumber yang dipakai'),
@@ -237,54 +254,18 @@ async function viewLihat(id) {
 
   return h('div', { class: 'w' },
     h('div', {},
-      h('a', { class: 'back', href: '#/beranda', onclick: (ev) => { ev.preventDefault(); history.length > 1 ? history.back() : (location.hash = '#/beranda'); } }, '← Kembali'),
+      h('a', { class: 'back', href: '#/resep', onclick: (ev) => { ev.preventDefault(); history.length > 1 ? history.back() : (location.hash = '#/resep'); } }, '← Kembali'),
       h('h1', {}, d.nama)),
     h('div', { class: 'cols' }, kiri, d.temuan.length ? h('div', { class: 'a' }, panelAlasan(d)) : null),
     d.sumber.length ? panelSumber(d) : null);
 }
 
-// ---------- Alergen saya ----------
-async function viewAlergen() {
-  const pilihan = new Set(state.saya);
-  const status = h('div', { class: 't', role: 'status' });
-  const kotak = state.alergen.map((a) => h('label', { class: 'ck' },
-    h('input', { type: 'checkbox', checked: pilihan.has(a.kode), onchange: (ev) => {
-      ev.target.checked ? pilihan.add(a.kode) : pilihan.delete(a.kode);
-      status.textContent = '';
-    } }), a.nama));
-  const simpan = () => {
-    state.saya = new Set(pilihan);
-    status.textContent = simpanSaya()
-      ? `Tersimpan: ${state.saya.size} alergen. Penilaian risiko di Beranda dan Daftar Resep ikut berubah.`
-      : 'Tidak bisa menyimpan di browser ini (penyimpanan dinonaktifkan). Pilihan hanya berlaku selama halaman terbuka.';
-  };
-  return h('div', { class: 'w' },
-    h('div', {}, h('h1', {}, 'Alergen saya'),
-      h('div', { class: 't' }, 'Pilih alergen yang perlu Anda hindari. Daftar ini disimpan di browser ini dan dipakai untuk menilai semua resep.')),
-    h('div', { class: 'bx' }, h('div', { class: 'grid' }, kotak),
-      h('div', { class: 'fl' },
-        h('button', { class: 'btn pri', type: 'button', onclick: simpan }, 'Simpan'),
-        h('button', { class: 'btn', type: 'button', onclick: () => { pilihan.clear(); state.saya = new Set(); simpanSaya(); route(); } }, 'Hapus semua')),
-      status),
-    h('div', { class: 't' }, 'Hasil berasal dari basis pengetahuan dan tidak menggantikan label kemasan atau saran dokter.'));
-}
-
-// ---------- Router ----------
 async function route() {
-  const [, nama = 'beranda', param] = location.hash.split('/');
-  if (nama !== 'lihat') state.tabAsal = ['beranda', 'resep', 'alergen'].includes(nama) ? nama : 'beranda';
-  document.querySelectorAll('[data-nav]').forEach((a) => {
-    a.dataset.nav === state.tabAsal ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
-  });
+  const [, nama, param] = location.hash.split('/');
   app.replaceChildren(h('p', { class: 'w t' }, 'Memuat…'));
   try {
     await siapkan();
-    let isi;
-    if (nama === 'lihat' && param) isi = await viewLihat(decodeURIComponent(param));
-    else if (nama === 'resep') isi = await viewDaftar();
-    else if (nama === 'alergen') isi = await viewAlergen();
-    else isi = await viewBeranda();
-    app.replaceChildren(isi);
+    app.replaceChildren(nama === 'lihat' && param ? await viewLihat(decodeURIComponent(param)) : await viewDaftar());
   } catch (e) { app.replaceChildren(h('div', { class: 'w' }, errBox(e))); }
   window.scrollTo(0, 0);
 }
