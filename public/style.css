@@ -473,6 +473,27 @@ button.chip:disabled {
   background: #fff;
 }
 
+.legenda span.sw.legenda-merah {
+  width: 18px;
+  height: 18px;
+  border: 2px solid #b71c1c;
+  background: #b71c1c;
+}
+
+.legenda span.sw.legenda-oranye {
+  width: 18px;
+  height: 18px;
+  border: 2px solid #e65100;
+  background: #e65100;
+}
+
+.legenda span.sw.legenda-putih {
+  width: 18px;
+  height: 18px;
+  border: 2px solid #999;
+  background: #fff;
+}
+
 /* Recipe detail */
 .row {
   display: flex;

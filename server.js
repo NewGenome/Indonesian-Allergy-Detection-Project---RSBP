@@ -40,9 +40,9 @@ const KELOMPOK = {
 
 // Aturan sama dengan neo4j/3_cek_alergen.cypher:
 // KONFLIK > MUNGKIN MENGANDUNG > INFORMASI TIDAK CUKUP > TIDAK DITEMUKAN.
-function hitungHasil(temuan, belumJelas) {
+function hitungHasil(temuan, belumJelas, jumlahKemungkinan = 0) {
   if (temuan.some((t) => t.pasti === true)) return 'KONFLIK';
-  if (temuan.length > 0) return 'MUNGKIN MENGANDUNG';
+  if (temuan.length > 0 || jumlahKemungkinan > 0) return 'MUNGKIN MENGANDUNG';
   if (belumJelas.length > 0) return 'INFORMASI TIDAK CUKUP';
   return 'TIDAK DITEMUKAN';
 }
@@ -84,9 +84,15 @@ async function petaRisiko(alergi) {
   if (ada && Date.now() - ada.t < 5 * 60 * 1000) return ada.data;
   const kena = await run(BAHAN_BERALERGEN, { alergi });
   const belum = await run('MATCH (b:Bahan) WHERE b.jelas = false RETURN b.nama AS nama');
+  // Bahan labil (tanpa jenis) yang kandidatnya termasuk alergi pengguna: dihitung sebagai "mungkin".
+  const labil = await run(
+    `MATCH (b:Bahan) WHERE NOT (b)-[:ALERGEN]->() AND NOT (b)-[:ADALAH|MENGANDUNG*1..5]->()-[:ALERGEN]->() AND coalesce(b.bebas_labil, false) = false
+     MATCH (l:Labil) WHERE any(t IN split(b.nama, ' ') WHERE t = l.teks)
+     MATCH (l)-[:MUNGKIN_DARI]->(a:Alergen) WHERE a.kode IN $alergi
+     RETURN DISTINCT b.nama AS nama`, { alergi });
   const data = {
     pasti: kena.filter((k) => k.pasti).map((k) => k.nama),
-    mungkin: kena.map((k) => k.nama),
+    mungkin: [...kena.map((k) => k.nama), ...labil.map((k) => k.nama)],
     belum: belum.map((b) => b.nama),
   };
   if (cacheRisiko.size > 50) cacheRisiko.clear();
@@ -169,6 +175,8 @@ app.get('/api/resep/:id', wrap(async (req, res) => {
      OPTIONAL MATCH (r)-[m:MEMAKAI]->(b:Bahan)
      WITH r, m, b ORDER BY m.urutan
      RETURN r.nama AS nama,
+            coalesce(r.langkah, []) AS langkah,
+            [(r)-[:TERMASUK_KELAS]->(k:Kelas) | k.kode][0] AS kelas,
             collect(CASE WHEN b IS NULL THEN null ELSE {
               nama: b.nama, teks_asli: m.teks_asli, opsional: m.opsional, jelas: b.jelas } END) AS bahan`, { id });
   if (!info) return res.status(404).json({ error: 'Resep tidak ditemukan.' });
@@ -183,6 +191,16 @@ app.get('/api/resep/:id', wrap(async (req, res) => {
   });
   const belumJelas = [...new Map(cek.belum_jelas.map((b) => [b.nama, b])).values()];
 
+  // Bahan labil (tanpa jenis) yang belum terhubung ke alergen: tampilkan kandidatnya saja, bukan klaim.
+  const kemungkinan = await run(
+    `MATCH (r:Resep {id: $id})-[:MEMAKAI]->(b:Bahan)
+     WHERE NOT (b)-[:ALERGEN]->() AND NOT (b)-[:ADALAH|MENGANDUNG*1..5]->()-[:ALERGEN]->() AND coalesce(b.bebas_labil, false) = false
+     MATCH (l:Labil) WHERE any(t IN split(b.nama, ' ') WHERE t = l.teks)
+     MATCH (l)-[rel:MUNGKIN_DARI]->(a:Alergen)
+     WITH b, l, collect(DISTINCT {kode: a.kode, nama: a.nama, sumber: rel.sumber}) AS kandidat
+     RETURN b.nama AS bahan, l.teks AS kata, kandidat
+     ORDER BY bahan, kata`, { id });
+
   const idSumber = uniq(temuan.flatMap((t) => t.relasi.flatMap((r) => r.sumber)));
   const sumber = idSumber.length
     ? await run('MATCH (s:Sumber) WHERE s.id IN $ids RETURN s.id AS id, s.judul AS judul, s.tautan AS tautan ORDER BY s.id',
@@ -191,10 +209,11 @@ app.get('/api/resep/:id', wrap(async (req, res) => {
 
   // Status untuk alergi pengguna saja (null jika pengguna belum memilih alergen).
   const hasil = alergi.length
-    ? hitungHasil(temuan.filter((t) => alergi.includes(t.alergen)), belumJelas)
+    ? hitungHasil(temuan.filter((t) => alergi.includes(t.alergen)), belumJelas,
+        kemungkinan.filter((k) => k.kandidat.some((a) => alergi.includes(a.kode))).length)
     : null;
 
-  res.json({ id, nama: info.nama, bahan: info.bahan, temuan, belum_jelas: belumJelas, sumber, hasil });
+  res.json({ id, nama: info.nama, kelas: info.kelas, langkah: info.langkah, bahan: info.bahan, temuan, belum_jelas: belumJelas, kemungkinan, sumber, hasil });
 }));
 
 // eslint-disable-next-line no-unused-vars

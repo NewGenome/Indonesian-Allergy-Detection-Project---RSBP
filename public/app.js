@@ -70,9 +70,9 @@ const jenisSumber = (id) => (id.startsWith('SRC-DS-') ? 'Dataset, belum dipastik
 
 function legenda() {
   return h('div', { class: 'legenda' },
-    h('span', {}, h('span', { class: 'sw r-tinggi' }), 'Merah: risiko tinggi'),
-    h('span', {}, h('span', { class: 'sw r-sedang' }), 'Oranye: mungkin atau bahan belum jelas'),
-    h('span', {}, h('span', { class: 'sw r-nol' }), 'Putih: tidak ada temuan'));
+    h('span', {}, h('span', { class: 'sw legenda-merah' }), 'Merah: alergen pasti dari daftar Anda'),
+    h('span', {}, h('span', { class: 'sw legenda-oranye' }), 'Oranye: mungkin mengandung, atau bahan belum jelas'),
+    h('span', {}, h('span', { class: 'sw legenda-putih' }), 'Putih: tidak ada temuan'));
 }
 function kartu(r) {
   const [kelas, label] = r.hasil ? RISIKO[r.hasil] : ['r-nol', null];
@@ -239,10 +239,27 @@ function panelAlasan(d) {
           sumber.map((s) => h('span', { class: 'rantai-sumber-item' }, s))));
     }));
   });
+  const belum = (d.kemungkinan ?? []).map((k) => h('details', { class: 'alasan-belum' },
+    h('summary', {}, `Bahan "${k.bahan}" `, h('span', { class: 'tag' }, 'Belum jelas jenisnya')),
+    k.kandidat.map((a) => {
+      const alergiAnda = state.saya.has(a.kode);
+      return h('div', { class: 'alasan-langkah' },
+        h('div', { class: 't' }, `Kandidat: ${a.nama}${alergiAnda ? ' (alergi Anda)' : ''}`),
+        h('div', { class: 'rantai' }, [
+          h('span', { class: 'nd' }, k.bahan),
+          h('span', { class: 'ed' }, h('span', { class: 'ed-label' }, 'mengandung kata')),
+          h('span', { class: 'nd' }, k.kata),
+          h('span', { class: 'ed' }, h('span', { class: 'ed-label' }, 'MUNGKIN_DARI')),
+          h('span', { class: 'nd end' }, a.nama)]),
+        h('div', { class: 'rantai-sumber' },
+          h('span', { class: 'rantai-sumber-item' }, a.sumber || 'SRC-MENDELEY')));
+    })));
   return h('div', { class: 'bx panel-alasan' },
     h('div', { class: 'b' }, 'Kenapa terdeteksi?'),
     h('div', { class: 't' }, 'Jalur dari bahan resep ke alergen di basis pengetahuan.'),
-    detail);
+    detail,
+    belum.length ? h('div', { class: 'b' }, 'Kenapa mungkin?') : null,
+    ...belum);
 }
 
 function panelSumber(d) {
@@ -300,15 +317,25 @@ async function viewLihat(id) {
       h('div', { class: 'lbl' }, 'RISIKO UNTUK ANDA'), h('div', { class: 'st' }, label.toUpperCase()), h('div', {}, KETERANGAN[d.hasil]));
   } else banner = h('div', { class: 'banner r-nol', role: 'status' },
     h('div', { class: 'lbl' }, 'RISIKO UNTUK ANDA'),
-    h('div', { class: 'st' }, 'TIDAK ADA TEMUAN'),
+    h('div', { class: 'st' }, 'BELUM DINILAI'),
     h('div', {}, 'Belum ada alergen dipilih, sehingga risiko belum dapat dinilai.'));
 
-  const kiri = h('div', { class: 'm' }, banner, panelAlergenDetail(segarkanHasil),
+  const belumAnotasi = d.kelas === 'U_belum_diketahui'
+    ? h('div', { class: 'banner r-sedang', role: 'note' },
+        h('div', { class: 'lbl' }, 'BELUM DIANOTASI'),
+        h('div', {}, 'Resep ini belum punya anotasi alergen. Hasil cek hanya dari bahan yang sudah dikenali, jangan dibaca sebagai aman.'))
+    : null;
+
+  const kemungkinanTampil = (d.kemungkinan ?? []).filter((k) => k.kandidat.some((a) => state.saya.has(a.kode)));
+
+  const kiri = h('div', { class: 'm' }, belumAnotasi, banner, panelAlergenDetail(segarkanHasil),
     h('div', { class: 'bx' }, h('div', { class: 'b' }, 'Alergen dalam hidangan'),
       alergenAda.size
         ? h('div', { class: 'fl' }, [...alergenAda].map(([kode, nama]) =>
             h('span', { class: `chip${state.saya.has(kode) ? ' alergi-anda' : ''}` }, state.saya.has(kode) ? `${nama} (alergi Anda)` : nama)))
         : h('div', { class: 't' }, 'Tidak ada alergen terdeteksi pada bahan yang dikenali.'),
+      kemungkinanTampil.length ? h('div', { class: 't' }, kemungkinanTampil.map((k) =>
+        h('div', {}, `Bahan "${k.bahan}" belum jelas jenisnya (kata "${k.kata}"). Bisa mengandung: ${k.kandidat.filter((a) => state.saya.has(a.kode)).map((a) => a.nama).join(', ')}. Jangan dibaca sebagai aman.`))) : null,
       d.belum_jelas.length ? h('div', { class: 't' }, `Bahan belum jelas: ${d.belum_jelas.map((b) => b.nama).join(', ')}. Isinya belum diketahui, jangan dibaca sebagai aman.`) : null),
     h('div', { class: 'bx' }, h('div', { class: 'b' }, `Bahan (${d.bahan.length})`),
       d.bahan.map((b) => h('div', { class: 'row' },
@@ -316,13 +343,18 @@ async function viewLihat(id) {
         h('span', { class: 'fl' },
           [...(alergenBahan.get(b.nama) ?? [])].map((n) => h('span', { class: 'tag' }, n)),
           b.opsional ? h('span', { class: 't' }, 'opsional, diabaikan') : null,
-          b.jelas === false ? h('span', { class: 'tag' }, 'belum jelas') : null)))));
+          b.jelas === false ? h('span', { class: 'tag' }, 'belum jelas') : null)))),
+    d.langkah?.length
+      ? h('div', { class: 'bx' }, h('div', { class: 'b' }, `Langkah memasak (${d.langkah.length})`),
+          h('ol', { class: 'langkah' }, d.langkah.map((s) => h('li', {}, s))))
+      : h('div', { class: 'bx' }, h('div', { class: 'b' }, 'Langkah memasak'),
+          h('div', { class: 't' }, 'Langkah untuk resep ini belum tersedia.')));
 
   return h('div', { class: 'w' },
     h('div', {},
       h('a', { class: 'back', href: '#/resep', 'aria-label': 'Kembali ke daftar resep', title: 'Kembali', onclick: (ev) => { ev.preventDefault(); history.length > 1 ? history.back() : (location.hash = '#/resep'); } }, '←'),
       h('h1', { class: 'judul-resep' }, d.nama)),
-    h('div', { class: 'cols' }, kiri, d.temuan.length ? h('div', { class: 'a' }, panelAlasan(d)) : null),
+    h('div', { class: 'cols' }, kiri, d.temuan.length || d.kemungkinan?.length ? h('div', { class: 'a' }, panelAlasan(d)) : null),
     d.sumber.length ? panelSumber(d) : null);
 }
 
