@@ -17,7 +17,7 @@ Since the graph slimming on 2026-12-16, the Sumber nodes only contain sources th
 | SRC-KBBI | KBBI VI Online (copy at kbbi.web.id), gabus | https://kbbi.web.id/gabus-3 | Gabus (snakehead) is a freshwater fish |
 | SRC-KBBI | KBBI VI Online (copy at kbbi.web.id), pempek | https://kbbi.web.id/pempek | Pempek is made from wheat flour dough and fish |
 | SRC-KBBI | KBBI VI Online (copy at kbbi.web.id), perkedel | https://kbbi.web.id/perkedel | Used to map perkedel kentang (potato fritter) to kentang (potato) |
-| SRC-TEKS-JELAS | Recipe text with clarified ingredients (teks_jelas), on the lecturer's instruction 2026-12-13 | (internal, no link) | Ingredients that are written clearly in the recipe text. Not an external source |
+| SRC-TEKS-JELAS | Recipe text with clarified ingredients (Manually annotated) |
 
 ## B. Supporting web sources (not official sources)
 
