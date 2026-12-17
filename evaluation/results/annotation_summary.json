@@ -1,0 +1,343 @@
+{
+ "A_ketat": {
+  "tp": 232,
+  "fp": 16,
+  "fn": 13,
+  "tn": 2139,
+  "akurasi": 0.9879166666666667,
+  "presisi": 0.9354838709677419,
+  "recall": 0.9469387755102041,
+  "f1": 0.9411764705882354
+ },
+ "A_longgar": {
+  "tp": 237,
+  "fp": 54,
+  "fn": 8,
+  "tn": 2101,
+  "akurasi": 0.9741666666666666,
+  "presisi": 0.8144329896907216,
+  "recall": 0.9673469387755103,
+  "f1": 0.8843283582089552
+ },
+ "B_ketat": {
+  "tp": 248,
+  "fp": 0,
+  "fn": 6,
+  "tn": 2103,
+  "akurasi": 0.9974543911752227,
+  "presisi": 1.0,
+  "recall": 0.9763779527559056,
+  "f1": 0.9880478087649402
+ },
+ "B_longgar": {
+  "tp": 248,
+  "fp": 0,
+  "fn": 6,
+  "tn": 2103,
+  "akurasi": 0.9974543911752227,
+  "presisi": 1.0,
+  "recall": 0.9763779527559056,
+  "f1": 0.9880478087649402
+ },
+ "B_mungkin": {
+  "jumlah": 43,
+  "dijawab_mungkin": 43
+ },
+ "B_tiga_kelas": {
+  "benar": 2394,
+  "total": 2400,
+  "akurasi": 0.9975
+ },
+ "resep_persis_A_ketat": 176,
+ "resep_persis_B_tiga_kelas": 194,
+ "per_alergen": {
+  "CHICKEN": {
+   "anotasi": {
+    "tp": 46,
+    "fp": 1,
+    "fn": 5,
+    "tn": 148,
+    "akurasi": 0.97,
+    "presisi": 0.9787234042553191,
+    "recall": 0.9019607843137255,
+    "f1": 0.9387755102040817
+   },
+   "tinjauan": {
+    "tp": 47,
+    "fp": 0,
+    "fn": 4,
+    "tn": 142,
+    "akurasi": 0.9792746113989638,
+    "presisi": 1.0,
+    "recall": 0.9215686274509803,
+    "f1": 0.9591836734693878
+   },
+   "mungkin": 7
+  },
+  "BOVINE": {
+   "anotasi": {
+    "tp": 24,
+    "fp": 3,
+    "fn": 2,
+    "tn": 171,
+    "akurasi": 0.975,
+    "presisi": 0.8888888888888888,
+    "recall": 0.9230769230769231,
+    "f1": 0.9056603773584906
+   },
+   "tinjauan": {
+    "tp": 27,
+    "fp": 0,
+    "fn": 1,
+    "tn": 164,
+    "akurasi": 0.9947916666666666,
+    "presisi": 1.0,
+    "recall": 0.9642857142857143,
+    "f1": 0.9818181818181818
+   },
+   "mungkin": 8
+  },
+  "GLUTEN": {
+   "anotasi": {
+    "tp": 4,
+    "fp": 0,
+    "fn": 0,
+    "tn": 196,
+    "akurasi": 1.0,
+    "presisi": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "tinjauan": {
+    "tp": 4,
+    "fp": 0,
+    "fn": 0,
+    "tn": 196,
+    "akurasi": 1.0,
+    "presisi": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "mungkin": 0
+  },
+  "FISH": {
+   "anotasi": {
+    "tp": 50,
+    "fp": 0,
+    "fn": 0,
+    "tn": 150,
+    "akurasi": 1.0,
+    "presisi": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "tinjauan": {
+    "tp": 50,
+    "fp": 0,
+    "fn": 0,
+    "tn": 139,
+    "akurasi": 1.0,
+    "presisi": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "mungkin": 11
+  },
+  "PEANUT": {
+   "anotasi": {
+    "tp": 5,
+    "fp": 1,
+    "fn": 1,
+    "tn": 193,
+    "akurasi": 0.99,
+    "presisi": 0.8333333333333334,
+    "recall": 0.8333333333333334,
+    "f1": 0.8333333333333334
+   },
+   "tinjauan": {
+    "tp": 6,
+    "fp": 0,
+    "fn": 1,
+    "tn": 193,
+    "akurasi": 0.995,
+    "presisi": 1.0,
+    "recall": 0.8571428571428571,
+    "f1": 0.923076923076923
+   },
+   "mungkin": 0
+  },
+  "SOY": {
+   "anotasi": {
+    "tp": 48,
+    "fp": 3,
+    "fn": 1,
+    "tn": 148,
+    "akurasi": 0.98,
+    "presisi": 0.9411764705882353,
+    "recall": 0.9795918367346939,
+    "f1": 0.96
+   },
+   "tinjauan": {
+    "tp": 51,
+    "fp": 0,
+    "fn": 0,
+    "tn": 149,
+    "akurasi": 1.0,
+    "presisi": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "mungkin": 0
+  },
+  "CRUSTACEAN": {
+   "anotasi": {
+    "tp": 12,
+    "fp": 1,
+    "fn": 4,
+    "tn": 183,
+    "akurasi": 0.975,
+    "presisi": 0.9230769230769231,
+    "recall": 0.75,
+    "f1": 0.8275862068965517
+   },
+   "tinjauan": {
+    "tp": 13,
+    "fp": 0,
+    "fn": 0,
+    "tn": 176,
+    "akurasi": 1.0,
+    "presisi": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "mungkin": 11
+  },
+  "MOLLUSC": {
+   "anotasi": {
+    "tp": 4,
+    "fp": 1,
+    "fn": 0,
+    "tn": 195,
+    "akurasi": 0.995,
+    "presisi": 0.8,
+    "recall": 1.0,
+    "f1": 0.888888888888889
+   },
+   "tinjauan": {
+    "tp": 5,
+    "fp": 0,
+    "fn": 0,
+    "tn": 195,
+    "akurasi": 1.0,
+    "presisi": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "mungkin": 0
+  },
+  "CELERY": {
+   "anotasi": {
+    "tp": 11,
+    "fp": 3,
+    "fn": 0,
+    "tn": 186,
+    "akurasi": 0.985,
+    "presisi": 0.7857142857142857,
+    "recall": 1.0,
+    "f1": 0.88
+   },
+   "tinjauan": {
+    "tp": 14,
+    "fp": 0,
+    "fn": 0,
+    "tn": 186,
+    "akurasi": 1.0,
+    "presisi": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "mungkin": 0
+  },
+  "MILK": {
+   "anotasi": {
+    "tp": 1,
+    "fp": 1,
+    "fn": 0,
+    "tn": 198,
+    "akurasi": 0.995,
+    "presisi": 0.5,
+    "recall": 1.0,
+    "f1": 0.6666666666666666
+   },
+   "tinjauan": {
+    "tp": 2,
+    "fp": 0,
+    "fn": 0,
+    "tn": 198,
+    "akurasi": 1.0,
+    "presisi": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "mungkin": 0
+  },
+  "EGG": {
+   "anotasi": {
+    "tp": 27,
+    "fp": 2,
+    "fn": 0,
+    "tn": 171,
+    "akurasi": 0.99,
+    "presisi": 0.9310344827586207,
+    "recall": 1.0,
+    "f1": 0.9642857142857143
+   },
+   "tinjauan": {
+    "tp": 29,
+    "fp": 0,
+    "fn": 0,
+    "tn": 165,
+    "akurasi": 1.0,
+    "presisi": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "mungkin": 6
+  },
+  "SESAME": {
+   "anotasi": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 200,
+    "akurasi": 1.0,
+    "presisi": 0,
+    "recall": 0,
+    "f1": 0
+   },
+   "tinjauan": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 200,
+    "akurasi": 1.0,
+    "presisi": 0,
+    "recall": 0,
+    "f1": 0
+   },
+   "mungkin": 0
+  }
+ },
+ "kategori": {
+  "mungkin disengaja": 43,
+  "anotasi terlewat": 13,
+  "di luar daftar bahan": 4,
+  "celah KB": 6,
+  "aturan opsional": 1
+ },
+ "sebaran_hasil": {
+  "TIDAK MENGANDUNG": 2109,
+  "MENGANDUNG": 248,
+  "MUNGKIN MENGANDUNG": 43
+ }
+}

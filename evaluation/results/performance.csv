@@ -1,0 +1,9 @@
+ukuran,n,median_ms,p95_ms,maks_ms
+python: muat berkas dan rantai maju,1,49.02,49.02,49.02
+"python: cek satu resep, 1 alergen",878,0.009,0.017,0.033
+"cypher: cek satu resep, 1 alergen",878,0.638,0.918,2.938
+"python: cek satu resep, 12 alergen",878,0.01,0.018,0.064
+"cypher: cek satu resep, 12 alergen",878,0.709,0.981,5.058
+"api: daftar 878 resep dinilai, pertama kali (cache kosong)",1,64.207,64.207,64.207
+"api: daftar 878 resep dinilai, berikutnya (cache)",30,5.262,6.48,6.66
+api: detail satu resep dengan jalur dan sumber,100,2.663,3.634,5.028

@@ -1,0 +1,49 @@
+id,category,type,recipe,allergens,expected,safe_choices,reason
+K01,dasar,cek,1,CRUSTACEAN,MENGANDUNG,,"""500 g Udang"" is crustacean"
+K02,dasar,cek,1,SOY,TIDAK MENGANDUNG,,"No soy ingredient, petai is optional and not an allergen"
+K03,dasar,cek,328,MOLLUSC,MENGANDUNG,,"""cumi asin"" is squid, a mollusc"
+K04,dasar,cek,9,SOY,MENGANDUNG,,Tempe is made from soybean
+K05,dasar,cek,9,EGG,MENGANDUNG,,"""3 butir telur rebus"" (3 boiled eggs)"
+K06,dasar,cek,20,BOVINE;CELERY;CHICKEN;CRUSTACEAN;EGG;FISH;GLUTEN;MILK;MOLLUSC;PEANUT;SESAME;SOY,TIDAK MENGANDUNG,,"Sambal tumis contains chili, shallot, tomato, mushroom stock, salt, sugar, oil"
+K07,hierarki,cek,343,SOY,MENGANDUNG,,"Kecap manis is kecap, and kecap is made from soybean"
+K08,hierarki,cek,343,MOLLUSC,MENGANDUNG,,Saus tiram is made from oyster
+K09,komposisi,cek,548,PEANUT,MENGANDUNG,,Bumbu pecel contains peanut sambal (KBBI pecel)
+K10,komposisi,cek,548,GLUTEN,MENGANDUNG,,Mie kuning is made from wheat flour
+K11,dasar,cek,1387,FISH,MENGANDUNG,,Tenggiri fish meat
+K12,hierarki,cek,1387,CRUSTACEAN,MENGANDUNG,,Ebi is dried shrimp
+K13,hierarki,cek,1387,CHICKEN,TIDAK MENGANDUNG,,"Telur ayam is egg, not chicken meat"
+K14,komposisi,cek,148,CELERY,MENGANDUNG,,Royco chicken composition contains celery (product label)
+K15,dasar,cek,352,SESAME,MENGANDUNG,,Minyak wijen (sesame oil)
+K16,dasar,cek,387,MILK,MENGANDUNG,,Susu Dancow is milk
+K17,kekhususan,cek,343,BOVINE,MENGANDUNG,,"""bakso sapi"" must be read as beef, not as untyped bakso"
+K18,kekhususan,cek,734,FISH,MENGANDUNG,,Bakso ikan patin (catfish meatball)
+K19,kekhususan,cek,734,BOVINE,TIDAK MENGANDUNG,,Bakso ikan is not counted as beef
+K20,ketidakpastian,cek,50,BOVINE,MUNGKIN MENGANDUNG,,"""100 gr baso"" without a type can be beef"
+K21,ketidakpastian,cek,50,FISH,MUNGKIN MENGANDUNG,,Untyped bakso can be fish
+K22,ketidakpastian,cek,343,EGG,MENGANDUNG,,"There is definite egg, so possible egg in bakso does not lower the result"
+K23,ketidakpastian,cek,734,EGG,MUNGKIN MENGANDUNG,,"The only egg source is bakso ikan, which may use egg"
+K24,ketidakpastian,cek,76,CHICKEN,MUNGKIN MENGANDUNG,,"Untyped kaldu ceker, ceker can be chicken or duck (KBBI)"
+K25,ketidakpastian,cek,40,CRUSTACEAN,MUNGKIN MENGANDUNG,,Terasi can be made from rebon shrimp or fish
+K26,ketidakpastian,cek,40,FISH,MENGANDUNG,,"Ikan kuwe asap is definitely fish, terasi does not lower the result"
+K27,pilihan,cek,666,FISH,TIDAK MENGANDUNG,kaldu ayam>ikan,"""Kaldu ayam / ikan"": choose kaldu ayam"
+K28,pilihan,cek,666,CHICKEN;FISH,MENGANDUNG,,"Both stock choices contain allergens, and there is real chicken meat"
+K29,pilihan,cek,588,PEANUT,TIDAK MENGANDUNG,kacang hijau>kacang tanah,"""kacang hijau / kacang tanah"": choose kacang hijau"
+K30,pilihan,cek,861,CELERY,TIDAK MENGANDUNG,daun bawang>seledri,"""daun bawang / seledri"": choose daun bawang"
+K31,pilihan,cek,861,CRUSTACEAN,MENGANDUNG,,"""ebi / udang kering"": both are shrimp, and there is fresh shrimp"
+K32,opsional,cek,352,CHICKEN,TIDAK MENGANDUNG,,"Chicken liver is written as skippable (boleh diskip), optional ingredients are ignored"
+K33,opsional,cek,254,SOY,TIDAK MENGANDUNG,,"""1 potong tahu putih (opsional)"" (optional)"
+K34,keputusan,cek,341,CHICKEN,TIDAK MENGANDUNG,,Untyped penyedap rasa is not counted as chicken (annotation dataset)
+K35,keputusan,cek,341,GLUTEN,MENGANDUNG,,"Tepung terigu contains gluten, tepung beras does not"
+K36,keputusan,cek,386,CELERY,TIDAK MENGANDUNG,,Daun sop is not counted as celery
+K37,keputusan,cek,500,CELERY,TIDAK MENGANDUNG,,Daun sup is not counted as celery
+K38,multi,cek,343,BOVINE;MOLLUSC;SOY,MENGANDUNG,,"Bakso sapi, saus tiram, and kecap at once"
+K39,multi,cek,1,CHICKEN;FISH,TIDAK MENGANDUNG,,"Only shrimp, no chicken or fish"
+K40,batas,cek,6,CHICKEN,TIDAK MENGANDUNG,*,"""penyedap rasa kaldu (ayam, sapi, jamur, etc)"" is a choice, and mushroom is safe"
+K41,batas,cek,63,EGG,TIDAK MENGANDUNG,*,"""Tahu atau telor optional"": the egg is optional"
+R01,ketahanan,api,/api/resep/999999,,status=404,,A recipe that does not exist is rejected with a message
+R02,ketahanan,api,/api/resep/666?alergi=XYZ,,hasil=null,,An unknown allergen code is ignored
+R03,ketahanan,api,/api/resep/666,,hasil=null,,"Without an allergen choice, the risk is not assessed"
+R04,ketahanan,api,/api/resep?q=%27%20OR%201%3D1&alergi=FISH,,total=0,,Injection-like text is treated as plain text
+R05,ketahanan,api,/api/resep?alergi=FISH&risiko=bogus,,total=878,,An unknown risk filter falls back to all
+R06,ketahanan,api,/api/alergen,,jumlah=12,,List of 12 allergens
+R07,ketahanan,py,999999,FISH,error,,The rule engine rejects a recipe that does not exist

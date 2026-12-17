@@ -1,0 +1,94 @@
+{
+ "pasangan": 14048,
+ "beda": 0,
+ "contoh_beda": [],
+ "beda_api_daftar": 0,
+ "contoh_beda_api": [],
+ "sebaran_per_alergi": {
+  "BOVINE": {
+   "MENGANDUNG": 78,
+   "MUNGKIN MENGANDUNG": 26,
+   "TIDAK MENGANDUNG": 774
+  },
+  "CELERY": {
+   "MENGANDUNG": 62,
+   "MUNGKIN MENGANDUNG": 0,
+   "TIDAK MENGANDUNG": 816
+  },
+  "CHICKEN": {
+   "MENGANDUNG": 250,
+   "MUNGKIN MENGANDUNG": 21,
+   "TIDAK MENGANDUNG": 607
+  },
+  "CRUSTACEAN": {
+   "MENGANDUNG": 130,
+   "MUNGKIN MENGANDUNG": 46,
+   "TIDAK MENGANDUNG": 702
+  },
+  "EGG": {
+   "MENGANDUNG": 292,
+   "MUNGKIN MENGANDUNG": 33,
+   "TIDAK MENGANDUNG": 553
+  },
+  "FISH": {
+   "MENGANDUNG": 249,
+   "MUNGKIN MENGANDUNG": 46,
+   "TIDAK MENGANDUNG": 583
+  },
+  "GLUTEN": {
+   "MENGANDUNG": 55,
+   "MUNGKIN MENGANDUNG": 1,
+   "TIDAK MENGANDUNG": 822
+  },
+  "MILK": {
+   "MENGANDUNG": 28,
+   "MUNGKIN MENGANDUNG": 4,
+   "TIDAK MENGANDUNG": 846
+  },
+  "MOLLUSC": {
+   "MENGANDUNG": 42,
+   "MUNGKIN MENGANDUNG": 0,
+   "TIDAK MENGANDUNG": 836
+  },
+  "PEANUT": {
+   "MENGANDUNG": 29,
+   "MUNGKIN MENGANDUNG": 0,
+   "TIDAK MENGANDUNG": 849
+  },
+  "SESAME": {
+   "MENGANDUNG": 10,
+   "MUNGKIN MENGANDUNG": 0,
+   "TIDAK MENGANDUNG": 868
+  },
+  "SOY": {
+   "MENGANDUNG": 274,
+   "MUNGKIN MENGANDUNG": 0,
+   "TIDAK MENGANDUNG": 604
+  },
+  "CHICKEN,FISH": {
+   "MENGANDUNG": 487,
+   "MUNGKIN MENGANDUNG": 37,
+   "TIDAK MENGANDUNG": 354
+  },
+  "BOVINE,CHICKEN": {
+   "MENGANDUNG": 316,
+   "MUNGKIN MENGANDUNG": 21,
+   "TIDAK MENGANDUNG": 541
+  },
+  "GLUTEN,MILK,EGG": {
+   "MENGANDUNG": 331,
+   "MUNGKIN MENGANDUNG": 29,
+   "TIDAK MENGANDUNG": 518
+  },
+  "BOVINE,CELERY,CHICKEN,CRUSTACEAN,EGG,FISH,GLUTEN,MILK,MOLLUSC,PEANUT,SESAME,SOY": {
+   "MENGANDUNG": 765,
+   "MUNGKIN MENGANDUNG": 21,
+   "TIDAK MENGANDUNG": 92
+  }
+ },
+ "detik": {
+  "muat_mesin_python": 0.085,
+  "cypher_total": 18.62,
+  "python_total": 0.44
+ }
+}

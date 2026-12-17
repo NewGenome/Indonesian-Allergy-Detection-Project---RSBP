@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Web pemeriksa alergen resep di atas knowledge base Neo4j (RSBP)",
+  "description": "Indonesian Allergen Recipes Checker Using Knowledge Base Neo4j",
   "scripts": {
     "start": "node --env-file=.env server.js"
   },
